@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using System.Text.Json;
 using ModelContextProtocol.Server;
 
 namespace EmployeesMcp;
@@ -72,8 +73,8 @@ public class EmployeesTools(EmployeesApiClient api)
 
     // PUT /api/employees/{id}
     [McpServerTool(Name = "update_employee", Idempotent = true)]
-    [Description("Înlocuiește toate datele unui angajat existent. Trimite toate câmpurile, nu doar cele schimbate (folosește get_employee întâi).")]
-    public Task<string> UpdateEmployee(
+    [Description("Modifică un angajat existent. Numele, email-ul, departamentul, funcția și salariul se trimit mereu (folosește get_employee întâi); data angajării și statusul se păstrează dacă nu le trimiți.")]
+    public async Task<string> UpdateEmployee(
         [Description("Id-ul angajatului")] string id,
         [Description("Prenumele")] string firstName,
         [Description("Numele de familie")] string lastName,
@@ -81,11 +82,22 @@ public class EmployeesTools(EmployeesApiClient api)
         [Description("Departamentul")] string department,
         [Description("Funcția")] string position,
         [Description("Salariul")] decimal salary,
-        [Description("Data angajării (yyyy-MM-dd)")] string? hireDate = null,
-        [Description("Dacă angajatul e activ")] bool isActive = true,
-        CancellationToken ct = default) =>
-        api.PutAsync($"api/employees/{Uri.EscapeDataString(id)}",
-            Body(firstName, lastName, email, department, position, salary, hireDate, isActive), ct);
+        [Description("Data angajării (yyyy-MM-dd); dacă lipsește, rămâne cea existentă")] string? hireDate = null,
+        [Description("Dacă angajatul e activ; dacă lipsește, rămâne valoarea existentă")] bool? isActive = null,
+        CancellationToken ct = default)
+    {
+        // PUT înlocuiește tot documentul: câmpurile netrimise le păstrăm din angajatul existent,
+        // altfel o simplă mărire de salariu ar reseta data angajării la azi și statusul la activ
+        if (hireDate is null || isActive is null)
+        {
+            using var current = JsonDocument.Parse(await api.GetAsync($"api/employees/{Uri.EscapeDataString(id)}", ct));
+            hireDate ??= current.RootElement.GetProperty("hireDate").GetString();
+            isActive ??= current.RootElement.GetProperty("isActive").GetBoolean();
+        }
+
+        return await api.PutAsync($"api/employees/{Uri.EscapeDataString(id)}",
+            Body(firstName, lastName, email, department, position, salary, hireDate, isActive.Value), ct);
+    }
 
     // DELETE /api/employees/{id}
     [McpServerTool(Name = "delete_employee", Destructive = true, Idempotent = true)]
