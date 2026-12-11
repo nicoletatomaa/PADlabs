@@ -1,0 +1,380 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ghid demo Lab 3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: o singură coloană de lectură, cu un cuprins lipicios pe desktop; fiecare pas = acțiune → ce vezi → ce spui */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --fg:#17202b; --muted:#5a6676; --line:#dde2e8;
+  --accent:#1f5fbf; --accent-soft:#e6eefb; --term:#14191f; --term-fg:#dfe6ee;
+  --ok:#1d7a46; --ok-soft:#e5f4ec; --warn:#9a5b00; --warn-soft:#fdf1dc; --say:#5b3fa8; --say-soft:#efeafb;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10151b; --surface:#171e26; --fg:#e3e9f0; --muted:#9aa7b6; --line:#2a3440;
+  --accent:#7fb0ff; --accent-soft:#1b2a40; --term:#0b0f13; --term-fg:#dfe6ee;
+  --ok:#6fd39b; --ok-soft:#14291e; --warn:#f0b65c; --warn-soft:#2d2213; --say:#b9a4ff; --say-soft:#241d3a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151b; --surface:#171e26; --fg:#e3e9f0; --muted:#9aa7b6; --line:#2a3440;
+  --accent:#7fb0ff; --accent-soft:#1b2a40; --term:#0b0f13; --term-fg:#dfe6ee;
+  --ok:#6fd39b; --ok-soft:#14291e; --warn:#f0b65c; --warn-soft:#2d2213; --say:#b9a4ff; --say-soft:#241d3a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:3rem}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)} nav.toc{display:none}}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 1.5rem);align-self:start;font-size:.9rem;padding-top:2.5rem}
+nav.toc a{display:block;color:var(--muted);text-decoration:none;padding:.2rem 0}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent)}
+nav.toc .grp{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:1rem;font-weight:600}
+main{min-width:0;padding-top:2.5rem}
+header.top h1{font-size:2.1rem;line-height:1.15;margin:0 0 .5rem;text-wrap:balance}
+header.top p{color:var(--muted);margin:0;max-width:65ch}
+h2{font-size:1.45rem;margin:3.2rem 0 .8rem;text-wrap:balance;scroll-margin-top:1rem}
+h3{font-size:1.1rem;margin:2rem 0 .5rem;scroll-margin-top:1rem}
+p,li{max-width:68ch}
+a{color:var(--accent)}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:.08em .35em;border-radius:4px}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:99px;background:var(--accent-soft);color:var(--accent);vertical-align:middle;margin-left:.4rem}
+.tag.bonus{background:var(--say-soft);color:var(--say)}
+.cmd{position:relative;background:var(--term);color:var(--term-fg);border-radius:8px;margin:.6rem 0;overflow-x:auto}
+.cmd pre{margin:0;padding:.85rem 5.5rem .85rem 1rem;font:14px/1.55 var(--mono);white-space:pre}
+.cmd button{position:absolute;top:.5rem;right:.5rem;font:500 12px var(--sans);background:#2b3440;color:#dfe6ee;border:1px solid #3c4756;border-radius:6px;padding:.3rem .6rem;cursor:pointer}
+.cmd button:hover{background:#384352}
+.cmd button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note{border-radius:8px;padding:.75rem 1rem;margin:.8rem 0;max-width:68ch}
+.note b.lbl{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.15rem}
+.see{background:var(--ok-soft)} .see b.lbl{color:var(--ok)}
+.say{background:var(--say-soft)} .say b.lbl{color:var(--say)}
+.warn{background:var(--warn-soft)} .warn b.lbl{color:var(--warn)}
+.note p{margin:.2rem 0}
+ol.steps{padding-left:1.3rem} ol.steps li{margin:.35rem 0}
+.tbl{overflow-x:auto;margin:.8rem 0}
+table{border-collapse:collapse;font-size:.92rem;min-width:520px;width:100%}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:.45rem .6rem;vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.flow{overflow-x:auto;margin:1rem 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem}
+.flow svg{display:block;min-width:640px;width:100%;height:auto}
+.flow text{font-family:var(--sans);fill:var(--fg)}
+.flow .sub{fill:var(--muted);font-size:11px}
+.flow rect.box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.flow rect.hi{fill:var(--accent-soft);stroke:var(--accent)}
+.flow line,.flow path.arr{stroke:var(--muted);stroke-width:1.5;fill:none}
+.checklist{list-style:none;padding:0}
+.checklist li{padding:.3rem 0 .3rem 1.8rem;position:relative}
+.checklist input{position:absolute;left:0;top:.55rem;width:1rem;height:1rem;accent-color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){a,button{transition:color .15s,background .15s}}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Cuprins">
+  <div class="grp">Înțelegere</div>
+  <a href="#cum">Cum lucrează</a>
+  <a href="#cerere">Drumul unei cereri</a>
+  <div class="grp">Pregătire</div>
+  <a href="#unelte">Unelte: terminal, Docker, Postman</a>
+  <a href="#pornire">Pornirea proiectului</a>
+  <div class="grp">Demonstrația</div>
+  <a href="#seed">1. Baza NoSQL + seed</a>
+  <a href="#filtre">2. Filtre și paginare</a>
+  <a href="#crud">3. CRUD</a>
+  <a href="#thread">4. Thread-uri</a>
+  <a href="#cache">5. Cache Redis</a>
+  <a href="#lb">6. Load balancing (Ocelot)</a>
+  <a href="#nginx">7. Nginx</a>
+  <a href="#repl">8. Replicare</a>
+  <a href="#xml">9. Bonus JSON → XML</a>
+  <a href="#docker">10. Bonus Docker / Kubernetes</a>
+  <a href="#backup">11. Bonus backup</a>
+  <a href="#prio">12. Bonus prioritate</a>
+  <a href="#cb">13. Bonus circuit breaker</a>
+  <div class="grp">Final</div>
+  <a href="#intrebari">Întrebări probabile</a>
+  <a href="#lista">Lista de verificare</a>
+  <a href="#oprire">Oprire</a>
+</nav>
+
+<main>
+<header class="top">
+  <h1>Ghid de demonstrație: Lab 3 PAD</h1>
+  <p>Ce face fiecare piesă din proiect și ce apeși concret ca să-i arăți profesorului fiecare cerință și fiecare bonus. Fiecare pas are trei părți: <b>ce faci</b>, <b>ce trebuie să vezi</b> și <b>ce spui</b>.</p>
+</header>
+
+<h2 id="cum">Cum lucrează, pe scurt</h2>
+<p>Proiectul este un mic sistem distribuit pentru entitatea <b>Employee</b> (angajat). Rulează 11 programe separate, fiecare în containerul lui Docker. Un container e ca un mini-calculator izolat care rulează un singur program.</p>
+
+<div class="flow">
+<svg viewBox="0 0 760 300" role="img" aria-label="Schema: Client, Nginx, Ocelot, trei API-uri, Redis și trei noduri MongoDB">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--muted)"/></marker></defs>
+  <rect class="box" x="10" y="120" width="110" height="56" rx="8"/><text x="65" y="144" text-anchor="middle" font-weight="600" font-size="14">Client</text><text class="sub" x="65" y="162" text-anchor="middle">Postman / browser</text>
+  <rect class="box hi" x="150" y="120" width="110" height="56" rx="8"/><text x="205" y="144" text-anchor="middle" font-weight="600" font-size="14">Nginx</text><text class="sub" x="205" y="162" text-anchor="middle">localhost:8081</text>
+  <rect class="box hi" x="290" y="120" width="120" height="56" rx="8"/><text x="350" y="144" text-anchor="middle" font-weight="600" font-size="14">Ocelot</text><text class="sub" x="350" y="162" text-anchor="middle">gateway, Round-Robin</text>
+  <rect class="box" x="450" y="40" width="100" height="44" rx="8"/><text x="500" y="67" text-anchor="middle" font-weight="600" font-size="14">api1</text>
+  <rect class="box" x="450" y="126" width="100" height="44" rx="8"/><text x="500" y="153" text-anchor="middle" font-weight="600" font-size="14">api2</text>
+  <rect class="box" x="450" y="212" width="100" height="44" rx="8"/><text x="500" y="239" text-anchor="middle" font-weight="600" font-size="14">api3</text>
+  <rect class="box" x="600" y="20" width="150" height="56" rx="8"/><text x="675" y="44" text-anchor="middle" font-weight="600" font-size="14">Redis</text><text class="sub" x="675" y="62" text-anchor="middle">cache + flag JSON/XML</text>
+  <rect class="box" x="600" y="150" width="150" height="120" rx="8"/><text x="675" y="174" text-anchor="middle" font-weight="600" font-size="14">MongoDB rs0</text>
+  <text class="sub" x="675" y="200" text-anchor="middle">mongo1  PRIMARY</text><text class="sub" x="675" y="220" text-anchor="middle">mongo2  SECONDARY</text><text class="sub" x="675" y="240" text-anchor="middle">mongo3  SECONDARY</text>
+  <line x1="120" y1="148" x2="148" y2="148" marker-end="url(#ah)"/>
+  <line x1="260" y1="148" x2="288" y2="148" marker-end="url(#ah)"/>
+  <path class="arr" d="M410 148 C430 148 430 62 448 62" marker-end="url(#ah)"/>
+  <line x1="410" y1="148" x2="448" y2="148" marker-end="url(#ah)"/>
+  <path class="arr" d="M410 148 C430 148 430 234 448 234" marker-end="url(#ah)"/>
+  <path class="arr" d="M550 62 C575 62 575 48 598 48"/>
+  <path class="arr" d="M550 148 C575 148 575 60 598 60"/>
+  <path class="arr" d="M550 234 C575 234 575 210 598 210"/>
+  <path class="arr" d="M550 62 C580 62 575 190 598 190"/>
+  <path class="arr" d="M550 148 C575 148 575 200 598 200"/>
+</svg>
+</div>
+
+<div class="tbl"><table>
+<thead><tr><th>Piesă</th><th>Ce rol are</th><th>Fișierul important</th></tr></thead>
+<tbody>
+<tr><td><b>MongoDB</b> ×3</td><td>Baza de date NoSQL. Cele 3 noduri formează un <i>replica set</i>, deci fiecare are o copie completă a datelor.</td><td><code>mongo/seed.js</code>, <code>mongo/init-replica.sh</code></td></tr>
+<tr><td><b>mongo-init</b></td><td>Pornește o singură dată: leagă cele 3 noduri Mongo și inserează 500 de angajați. Apoi se oprește singur.</td><td><code>mongo/seed.js</code></td></tr>
+<tr><td><b>api1, api2, api3</b></td><td>Trei copii ale aceleiași aplicații C# (.NET 8). Ele fac CRUD-ul, filtrele, cache-ul, conversia XML și prioritatea.</td><td><code>EmployeesApi/</code></td></tr>
+<tr><td><b>Redis</b></td><td>Memorie rapidă cheie-valoare. Ține răspunsurile în cache 60 de secunde și flag-ul global JSON/XML.</td><td><code>Caching/RedisCache.cs</code></td></tr>
+<tr><td><b>Ocelot</b> (gateway)</td><td>API Gateway: primește cererea și o trimite pe rând la api1 → api2 → api3 (Round-Robin). Are și circuit breaker.</td><td><code>Gateway/ocelot.json</code></td></tr>
+<tr><td><b>Nginx</b></td><td>Singura poartă deschisă spre exterior (portul 8081). Reverse proxy și smart proxy care păstrează conexiunile deschise.</td><td><code>nginx/nginx.conf</code></td></tr>
+<tr><td><b>mongo-backup</b></td><td>Face backup la bază la fiecare 5 minute în folderul <code>backups/</code>.</td><td><code>backup/backup.sh</code></td></tr>
+</tbody></table></div>
+
+<h3 id="cerere">Drumul unei cereri, de exemplu <code>GET /api/employees?department=IT</code></h3>
+<ol class="steps">
+  <li>Postman trimite cererea la <code>localhost:8081</code>, adică la <b>Nginx</b>.</li>
+  <li>Nginx o dă mai departe la <b>Ocelot</b>, refolosind o conexiune deja deschisă (keepalive).</li>
+  <li>Ocelot alege următorul API din rând, de exemplu <b>api2</b>.</li>
+  <li>În api2, <b>PriorityMiddleware</b> verifică dacă e loc liber. Dacă nu, cererea așteaptă într-o coadă, iar cele <code>High</code> trec primele.</li>
+  <li><b>EmployeesController</b> caută întâi în <b>Redis</b>. Dacă găsește, răspunde imediat (<code>X-Cache: HIT</code>).</li>
+  <li>Dacă nu găsește (<code>MISS</code>), <b>EmployeeRepository</b> construiește filtrul și citește din <b>MongoDB</b>, apoi salvează rezultatul în Redis pentru 60 de secunde.</li>
+  <li><b>FormatAdapterFilter</b> transformă rezultatul în JSON sau XML.</li>
+  <li>Răspunsul se întoarce pe același drum. În header-ele lui vezi ce instanță a răspuns, pe ce thread și dacă a venit din cache.</li>
+</ol>
+
+<h2 id="unelte">Unelte: ce trebuie să știi</h2>
+
+<h3>Terminalul (PowerShell) deschis în folderul proiectului</h3>
+<ol class="steps">
+  <li>Deschide folderul <code>Lab3</code> în File Explorer, acolo unde e <code>docker-compose.yml</code>.</li>
+  <li>Dă click în bara de adresă de sus, șterge ce scrie, tastează <code>powershell</code> și apasă Enter.</li>
+  <li>Se deschide o fereastră albastră sau neagră, deja în folderul corect. Aici copiezi comenzile din ghid: butonul <b>Copiază</b>, apoi click dreapta în fereastră (lipește) și Enter.</li>
+</ol>
+
+<h3>Docker Desktop</h3>
+<p>Pornește <b>Docker Desktop</b> din meniul Start și așteaptă până jos, în stânga, scrie <b>Engine running</b> (bulina verde). Docker trebuie să ruleze tot timpul demonstrației. În tab-ul <b>Containers</b> vezi grupul <code>lab3</code> cu toate containerele. Din butoanele de acolo poți opri sau porni un container, la fel ca prin comenzi.</p>
+
+<h3>Postman: importă cererile gata făcute</h3>
+<p>Am pregătit toate cererile, ca să nu le scrii de mână.</p>
+<ol class="steps">
+  <li>Deschide Postman. Dacă cere cont, poți apăsa <b>Skip</b> sau „Continue without an account”, dacă apare opțiunea.</li>
+  <li>Apasă <b>Import</b> (sus, în stânga). <b>Nu scrie calea în căsuța de text</b>, pentru că acolo Postman așteaptă o comandă cURL și dă eroarea „Invalid cURL request”. Trage cu mouse-ul fișierul <code>Lab3.postman_collection.json</code> din File Explorer (folderul <code>Lab3\demo</code>) în fereastra de Import. Sau apasă pe link-ul <b>files</b> / <b>Upload Files</b> și alege fișierul. La final apasă <b>Import</b>.</li>
+  <li>În stânga apare colecția <b>Lab3 PAD - Employees</b>, cu 4 foldere. Click pe o cerere → butonul albastru <b>Send</b>.</li>
+  <li>Jos apare răspunsul. Tab-ul <b>Body</b> arată datele, iar tab-ul <b>Headers</b> arată header-ele, de unde vei citi <code>X-Instance</code>, <code>X-Cache</code>, <code>X-Thread-Id</code> și celelalte.</li>
+</ol>
+
+<h2 id="pornire">Pornirea proiectului</h2>
+<p>În PowerShell, în folderul <code>Lab3</code>:</p>
+<div class="cmd"><pre>docker compose up --build -d</pre><button type="button">Copiază</button></div>
+<p>Prima dată durează câteva minute. Apoi verifică:</p>
+<div class="cmd"><pre>docker compose ps</pre><button type="button">Copiază</button></div>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>10 rânduri cu <b>Up</b>: api1, api2, api3, gateway, mongo1, mongo2, mongo3, mongo-backup, nginx, redis. Doar la nginx scrie <code>0.0.0.0:8081-&gt;80/tcp</code>. <code>mongo-init</code> nu apare, pentru că și-a terminat treaba și s-a oprit; e normal.</p></div>
+<p>Test rapid în browser: deschide <a href="http://localhost:8081/api/employees?limit=2" target="_blank" rel="noopener">http://localhost:8081/api/employees?limit=2</a>. Trebuie să apară text JSON cu doi angajați.</p>
+
+<h2 id="seed">1. Baza NoSQL populată cu script <span class="tag">cerință</span></h2>
+<p>Arată profesorului fișierul <code>mongo/seed.js</code>: generează 500 de angajați cu nume, departament, poziție, salariu și dată de angajare, apoi creează indecși (email unic, departament+salariu, nume, dată). Apoi arată că datele sunt în bază:</p>
+<div class="cmd"><pre>docker compose logs mongo-init</pre><button type="button">Copiază</button></div>
+<div class="cmd"><pre>docker compose exec mongo1 mongosh warehouse --quiet --eval "db.employees.countDocuments()"</pre><button type="button">Copiază</button></div>
+<div class="cmd"><pre>docker compose exec mongo1 mongosh warehouse --quiet --eval "db.employees.findOne()"</pre><button type="button">Copiază</button></div>
+<h3>Vizual, în MongoDB Compass</h3>
+<ol class="steps">
+  <li>Deschide <b>MongoDB Compass</b> din meniul Start.</li>
+  <li>Apasă <b>Add new connection</b> (sau <b>+</b>). În câmpul <b>URI</b> pune adresa de mai jos și apasă <b>Save &amp; Connect</b> (sau <b>Connect</b>).</li>
+  <li>În stânga: <b>warehouse</b> → <b>employees</b>. Vezi documentele, iar sus apare numărul lor (500).</li>
+  <li>În bara <b>Filter</b> poți scrie de exemplu <code>{ department: "IT" }</code> și apeși <b>Find</b>.</li>
+  <li>După un POST din Postman, apasă <b>Refresh</b>: angajatul nou apare în listă. După DELETE, dispare.</li>
+</ol>
+<div class="cmd"><pre>mongodb://localhost:27017/?directConnection=true</pre><button type="button">Copiază</button></div>
+<div class="note warn"><b class="lbl">De știut</b><p>Compass se conectează la <b>mongo1</b>. În demonstrația de replicare, când oprești mongo1, Compass pierde conexiunea; e normal. După <code>docker compose start mongo1</code> apeși din nou <b>Connect</b>.</p></div>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>În log: <code>Seed: 500 angajați inserați.</code> La prima pornire. Dacă baza avea deja date: <code>colecția are deja date</code>. Apoi numărul <b>500</b> și un angajat în format document (JSON).</p></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Folosesc MongoDB, o bază NoSQL de documente. Scriptul de seed rulează automat la prima pornire și populează colecția <code>employees</code> cu 500 de înregistrări și indecși.”</p></div>
+
+<h2 id="filtre">2. Filtre și paginare <span class="tag">cerință</span></h2>
+<p>În Postman, folderul <b>1. Citire, filtre, paginare</b>. Trimite pe rând cele 4 cereri.</p>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>În Body: <code>total</code> (câți angajați se potrivesc), <code>offset</code>, <code>limit</code> și lista <code>items</code>. La cererea cu filtre (IT, salariu ≥ 20000, sortat desc), toți au <code>department: "IT"</code> și salariile scad de sus în jos.</p></div>
+<p>Filtrele disponibile: <code>name</code>, <code>department</code>, <code>position</code>, <code>minSalary</code>, <code>maxSalary</code>, <code>hiredAfter</code>, <code>hiredBefore</code>, <code>isActive</code>, <code>sortBy</code>, <code>sortDir</code>, <code>offset</code>, <code>limit</code>. Le poți schimba direct în tab-ul <b>Params</b> din Postman.</p>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Filtrele sunt în <code>EmployeeFilter.cs</code>, iar <code>EmployeeRepository</code> le transformă în interogări MongoDB. Paginarea folosește offset și limit, exact ca în enunț: <code>GET /employees?offset=1&amp;limit=4</code>.”</p></div>
+
+<h2 id="crud">3. CRUD și rute cu entități <span class="tag">cerință</span></h2>
+<p>Folderul <b>2. CRUD (în ordine)</b>. Trimite cererile <b>de sus în jos</b>. POST-ul salvează singur <code>id</code>-ul angajatului nou, iar cererile următoare îl folosesc.</p>
+<div class="tbl"><table>
+<thead><tr><th>Cerere</th><th>Status așteptat</th></tr></thead>
+<tbody>
+<tr><td>POST creează angajat</td><td><b>201 Created</b>, cu header-ul <code>Location</code> și câmpul <code>id</code> în body</td></tr>
+<tr><td>GET angajatul creat</td><td><b>200 OK</b>, același angajat</td></tr>
+<tr><td>POST același email</td><td><b>409 Conflict</b>, pentru că email-ul e unic</td></tr>
+<tr><td>PUT modifică angajatul</td><td><b>200 OK</b>: lastName „Modificat”, departament HR</td></tr>
+<tr><td>GET după modificare</td><td><b>200 OK</b>, cu datele noi</td></tr>
+<tr><td>DELETE</td><td><b>204 No Content</b></td></tr>
+<tr><td>GET după ștergere</td><td><b>404 Not Found</b></td></tr>
+</tbody></table></div>
+<div class="note say"><b class="lbl">Ce spui (despre „fără verbe”)</b><p>„Rutele conțin doar entitatea: <code>/api/employees</code> și <code>/api/employees/{id}</code>. Acțiunea o dă metoda HTTP: GET citește, POST creează, PUT modifică, DELETE șterge. Nu am rute ca <code>/getEmployee</code> sau <code>/deleteEmployee</code>.”</p></div>
+
+<h2 id="thread">4. Thread-uri și concurență <span class="tag">cerință</span></h2>
+<p>Trimite de câteva ori orice GET și uită-te în tab-ul <b>Headers</b> la <code>X-Thread-Id</code>.</p>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>Numere diferite de la o cerere la alta (de ex. 9, 11, 12, 25). Fiecare cerere a fost procesată pe un thread din thread pool.</p></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Kestrel, serverul web din .NET, procesează cererile concurent, pe thread-uri din thread pool, după modelul thread-per-request. Datele comune sunt protejate: <code>lock</code> în <code>PriorityGate</code> și <code>CircuitBreaker</code>, <code>ConcurrentDictionary</code> (colecție thread-safe) în <code>XmlFormatAdapter</code> și <code>volatile</code> în <code>FormatSettings</code>. Clienții de Mongo și Redis sunt thread-safe și sunt singleton.”</p></div>
+
+<h2 id="cache">5. Cache cu Redis <span class="tag">cerință</span></h2>
+<p>Trimite <b>de două ori la rând</b> cererea „Filtre: IT, salariu &gt;= 20000…” și uită-te la header-ul <code>X-Cache</code>.</p>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>Prima dată <code>X-Cache: MISS</code> (datele vin din MongoDB), a doua oară <code>X-Cache: HIT</code> (datele vin din Redis). Dacă a primit HIT din prima, înseamnă că ai trimis-o deja în ultimele 60 de secunde. Schimbă un filtru, de ex. <code>limit=6</code>, și încearcă din nou.</p></div>
+<p>Poți arăta și ce e salvat în Redis:</p>
+<div class="cmd"><pre>docker compose exec redis redis-cli --scan --pattern "employee*"</pre><button type="button">Copiază</button></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Modelul e cache-aside: caut întâi în Redis, iar dacă nu găsesc, citesc din Mongo și salvez în Redis cu TTL de 60 de secunde. La orice POST, PUT sau DELETE invalidez cache-ul, ca să nu întorc date vechi. Pentru liste cresc un număr de versiune în cheie, iar cheile vechi expiră singure.”</p></div>
+
+<h2 id="lb">6. Load balancing cu Ocelot <span class="tag">cerință</span></h2>
+<p>Trimite același GET de 3–6 ori și urmărește header-ul <code>X-Instance</code>.</p>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>Instanțele se schimbă pe rând: <code>api1</code> → <code>api2</code> → <code>api3</code> → <code>api1</code>… Ordinea de început poate fi alta, dar se repetă ciclic.</p></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Am 3 instanțe ale API-ului. Ocelot e API Gateway-ul: în <code>ocelot.json</code> are cele 3 adrese și <code>LoadBalancerOptions: RoundRobin</code>, deci distribuie cererile pe rând. Toate cele 3 instanțe folosesc același replica set Mongo și același Redis, așa că datele sunt aceleași oriunde ajunge cererea.”</p></div>
+
+<h2 id="nginx">7. Nginx: reverse proxy și smart proxy <span class="tag">cerință</span></h2>
+<p>Arată fișierul <code>nginx/nginx.conf</code> și rezultatul comenzii <code>docker compose ps</code>.</p>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>Doar containerul <b>nginx</b> are port deschis spre calculator (<code>8081</code>). API-urile, Ocelot, Mongo și Redis nu se pot accesa direct din afară. Totul trece prin Nginx.</p></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Clientul nu vorbește niciodată direct cu serverele finale. Nginx e reverse proxy-ul, iar <code>keepalive 32</code> împreună cu <code>proxy_http_version 1.1</code> păstrează conexiunile deschise spre gateway, deci nu se deschide o conexiune nouă la fiecare cerere. Asta e partea de smart proxy din enunț.”</p></div>
+
+<h2 id="repl">8. Replicare: de ce mai multe baze de date <span class="tag">cerință</span></h2>
+<p>Arată starea replica set-ului:</p>
+<div class="cmd"><pre>docker compose exec mongo2 mongosh --quiet --eval "rs.status().members.map(m => m.name + ' ' + m.stateStr)"</pre><button type="button">Copiază</button></div>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p><code>mongo1 PRIMARY</code>, <code>mongo2 SECONDARY</code>, <code>mongo3 SECONDARY</code>.</p></div>
+<p>Apoi „omoară” nodul principal:</p>
+<div class="cmd"><pre>docker compose stop mongo1</pre><button type="button">Copiază</button></div>
+<p>Așteaptă 10–15 secunde, rulează din nou comanda <code>rs.status</code> de mai sus și trimite un GET din Postman.</p>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>Unul dintre mongo2 sau mongo3 a devenit <b>PRIMARY</b>, iar mongo1 apare ca indisponibil. GET-ul din Postman merge în continuare și datele sunt toate acolo.</p></div>
+<p>Pornește-l la loc:</p>
+<div class="cmd"><pre>docker compose start mongo1</pre><button type="button">Copiază</button></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Am 3 instanțe API și 3 noduri Mongo. Am nevoie de mai multe baze pentru replicare: dacă primary-ul cade, celelalte aleg singure un nou primary (failover), deci sistemul rămâne disponibil și nu pierd date, pentru că fiecare nod are o copie completă. Citirile pot merge și pe nodurile secundare (<code>secondaryPreferred</code>), iar scrierile merg pe primary.”</p></div>
+
+<h2 id="xml">9. JSON → XML în timp real, ca adapter <span class="tag bonus">bonus</span></h2>
+<p>Folderul <b>3. Bonus: JSON / XML</b>. Trimite cererile în ordine.</p>
+<ol class="steps">
+  <li><b>XML prin ?format=xml</b>, <b>prin X-Format</b>, <b>prin Accept</b>: aceeași listă vine în XML, doar pentru cererea respectivă.</li>
+  <li><b>Vezi formatul global curent</b>: <code>json</code>.</li>
+  <li><b>Schimbă global în XML</b>: de acum orice GET normal vine în XML, la <b>toate</b> cele 3 instanțe, fără restart.</li>
+  <li><b>GET simplu</b>: răspunsul e XML, iar header-ul <code>X-Response-Format: xml</code>.</li>
+  <li><b>Schimbă global înapoi în JSON.</b> Nu sări peste pasul ăsta, altfel restul demo-ului rămâne în XML.</li>
+</ol>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Am folosit pattern-ul Adapter: interfața <code>IFormatAdapter</code> cu două implementări, <code>JsonFormatAdapter</code> și <code>XmlFormatAdapter</code>. <code>FormatAdapterFilter</code> alege adaptorul în ordinea: <code>?format=</code>, header-ul <code>X-Format</code>, header-ul <code>Accept</code>, flag-ul global. Flag-ul e ținut în Redis, de aceea schimbarea se aplică imediat pe toate instanțele.”</p></div>
+
+<h2 id="docker">10. Docker și Kubernetes <span class="tag bonus">bonus</span></h2>
+<p><b>Docker</b> se vede deja: tot proiectul pornește cu o singură comandă, iar în Docker Desktop, la Containers → lab3, sunt toate cele 11 servicii. Arată <code>docker-compose.yml</code> și cele două <code>Dockerfile</code> (din <code>EmployeesApi</code> și <code>Gateway</code>).</p>
+<p><b>Kubernetes:</b> manifestele sunt în <code>k8s/lab3.yaml</code>. Conțin un StatefulSet cu 3 pod-uri Mongo, Deployment-ul <code>api</code> cu 3 replici și <code>readinessProbe</code> pe <code>/health</code>, gateway-ul, Nginx expus ca NodePort și un CronJob pentru backup la fiecare 30 de minute.</p>
+<div class="note warn"><b class="lbl">Atenție</b><p>Pe calculatorul tău nu sunt instalate <b>minikube</b> și niciun cluster Kubernetes, așa că partea asta <b>nu a fost testată</b>. Dacă vrei s-o rulezi live, instalează minikube cu <code>winget install Kubernetes.minikube</code> și urmează secțiunea 6 din <code>README.md</code>. Încearcă acasă înainte de susținere. Altfel, arată doar fișierul și explică ce conține.</p></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„În Kubernetes, Service-ul <code>api</code> face singur load balancing între replici, <code>readinessProbe</code> scoate automat din rotație un pod căzut, iar cu <code>kubectl scale deployment api --replicas=5</code> pot crește numărul de instanțe fără să schimb codul.”</p></div>
+
+<h2 id="backup">11. Backup la baza de date <span class="tag bonus">bonus</span></h2>
+<p>Deschide folderul <code>Lab3/backups</code>: acolo sunt arhive <code>warehouse-DATA-ORA.gz</code>, câte una la 5 minute. Se păstrează ultimele 5. Arată și log-ul:</p>
+<div class="cmd"><pre>docker compose logs mongo-backup</pre><button type="button">Copiază</button></div>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>Linii de forma <code>Backup reușit: warehouse-20261126-210048.gz</code>.</p></div>
+<p>Restaurare: înlocuiește numele fișierului cu unul real din folderul <code>backups</code>.</p>
+<div class="cmd"><pre>docker compose exec mongo-backup bash -c 'mongorestore --uri="mongodb://mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rs0" --gzip --archive=/backups/NUMELE_FISIERULUI.gz --drop'</pre><button type="button">Copiază</button></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Containerul <code>mongo-backup</code> rulează <code>mongodump</code> periodic, de pe un nod secundar, ca să nu încarce primary-ul. Restaurarea se face cu <code>mongorestore</code>.”</p></div>
+
+<h2 id="prio">12. Prioritizarea cererilor <span class="tag bonus">bonus</span></h2>
+<p>Simplu: în Postman, folderul <b>4. Bonus: prioritate</b>. Cererea trimite header-ul <code>X-Priority: High</code> sau <code>Low</code>, iar răspunsul îl întoarce, împreună cu <code>X-Queue-Wait-Ms</code> (cât a așteptat în coadă).</p>
+<p>Ca să se vadă efectul, trebuie să se formeze o coadă. Pentru asta, fiecare API trebuie să lucreze la o singură cerere o dată:</p>
+<div class="cmd"><pre>$env:PRIORITY_MAX = "1"; docker compose up -d</pre><button type="button">Copiază</button></div>
+<p>Apoi rulează scriptul care trimite simultan 15 cereri <b>Low</b> și, după ele, 15 cereri <b>High</b>:</p>
+<div class="cmd"><pre>powershell -ExecutionPolicy Bypass -File .\demo\prioritate.ps1</pre><button type="button">Copiază</button></div>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>Un tabel cu fiecare cerere și timpul ei de așteptare, iar la final media. La testul meu: <code>High → așteptare medie 36 ms</code>, <code>Low → 92 ms</code>. Deși au plecat ultimele, cererile High au fost servite primele. Prima rulare poate ieși mai „zgomotoasă”; rulează scriptul de 2 ori.</p></div>
+<p>La final revii la normal (8 cereri simultan):</p>
+<div class="cmd"><pre>Remove-Item Env:PRIORITY_MAX; docker compose up -d</pre><button type="button">Copiază</button></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„<code>PriorityGate</code> lasă maximum N cereri să ruleze simultan. Celelalte intră într-o <code>PriorityQueue</code> ordonată după <code>X-Priority</code> (High, apoi Normal, apoi Low), iar la prioritate egală după ordinea sosirii. Accesul la coadă e protejat cu <code>lock</code>.”</p></div>
+
+<h2 id="cb">13. Circuit breaker <span class="tag bonus">bonus</span></h2>
+<p>Oprește Redis, adică simulează căderea cache-ului:</p>
+<div class="cmd"><pre>docker compose stop redis</pre><button type="button">Copiază</button></div>
+<p>Trimite din Postman de 5–6 ori un GET și schimbă un filtru între trimiteri, ca să nu fie aceeași cerere.</p>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p>API-ul <b>răspunde în continuare</b>, cu datele luate direct din Mongo. Primele cereri sunt mai lente, pentru că fiecare așteaptă cam o secundă după Redis. După 3 eșecuri circuitul se deschide, iar răspunsurile vin repede, cu <code>X-Cache: BYPASS</code>.</p></div>
+<div class="cmd"><pre>docker compose logs api1 api2 api3 | Select-String "Circuit"</pre><button type="button">Copiază</button></div>
+<div class="note see"><b class="lbl">Ce trebuie să vezi</b><p><code>Circuit OPEN după 3 eșecuri: ...</code></p></div>
+<p>Repornește Redis. După 15 secunde circuitul trece în HALF-OPEN, apoi în CLOSED, iar cache-ul merge din nou (<code>MISS</code>, apoi <code>HIT</code>):</p>
+<div class="cmd"><pre>docker compose start redis</pre><button type="button">Copiază</button></div>
+<div class="note say"><b class="lbl">Ce spui</b><p>„Circuit breaker-ul are 3 stări. <b>Closed</b>: totul merge normal. <b>Open</b>: după 3 eșecuri nu mai apelez Redis 15 secunde și merg direct la Mongo, ca un Redis căzut să nu blocheze fiecare cerere cu timeout-uri. <b>Half-Open</b>: încerc o singură cerere de test; dacă reușește, circuitul se închide. În plus, Ocelot are circuit breaker pe rute (QoS): dacă o instanță API cade, după 3 erori nu mai trimite cereri spre ea timp de 10 secunde.”</p></div>
+<p>Opțional, poți arăta și căderea unui API: <code>docker compose stop api2</code>. Cererile trimise spre api2 dau câteva erori până se deschide circuitul din Ocelot. Repornești cu <code>docker compose start api2</code>.</p>
+
+<h2 id="intrebari">Întrebări probabile ale profesorului</h2>
+<div class="tbl"><table>
+<thead><tr><th>Întrebare</th><th>Răspuns scurt</th></tr></thead>
+<tbody>
+<tr><td>Câte instanțe de API ai? Fiecare cu baza ei?</td><td>3 instanțe API și 3 noduri Mongo într-un replica set. Fiecare nod are o copie completă a datelor, iar Mongo le sincronizează singur, deci instanțele nu trebuie să se sincronizeze între ele.</td></tr>
+<tr><td>De ce ai nevoie de mai multe baze?</td><td>Replicare: disponibilitate la căderea unui nod (failover automat), fără pierdere de date, citiri distribuite pe secundare.</td></tr>
+<tr><td>Ce face Ocelot față de Nginx?</td><td>Nginx e intrarea: reverse proxy cu conexiuni keepalive. Ocelot e gateway-ul: rutare, Round-Robin între API-uri, circuit breaker pe rute.</td></tr>
+<tr><td>Unde sunt thread-urile?</td><td>Kestrel procesează cererile concurent, pe thread pool. Header-ul <code>X-Thread-Id</code> arată thread-ul. Protecții: <code>lock</code>, <code>ConcurrentDictionary</code>, <code>volatile</code>.</td></tr>
+<tr><td>Cum nu dai date vechi din cache?</td><td>TTL de 60 de secunde și invalidare la fiecare scriere: șterg cheia angajatului și cresc versiunea listelor.</td></tr>
+<tr><td>Ce se întâmplă dacă pică Redis?</td><td>Circuit breaker: API-ul merge direct la Mongo și nu se blochează.</td></tr>
+<tr><td>Limitare cunoscută?</td><td>Ocelot nu verifică singur sănătatea instanțelor. Când un API cade, câteva cereri dau eroare până se deschide circuitul. În Kubernetes, <code>readinessProbe</code> rezolvă asta.</td></tr>
+</tbody></table></div>
+
+<h2 id="lista">Lista de verificare pentru susținere</h2>
+<p>Bifează pe măsură ce arăți fiecare punct. Bifele rămân doar în browserul tău.</p>
+<ul class="checklist" id="checklist">
+  <li><input type="checkbox" id="c1"><label for="c1">Docker Desktop pornit, <code>docker compose ps</code> arată totul Up</label></li>
+  <li><input type="checkbox" id="c2"><label for="c2">Seed: 500 de angajați în MongoDB</label></li>
+  <li><input type="checkbox" id="c3"><label for="c3">Filtre și paginare</label></li>
+  <li><input type="checkbox" id="c4"><label for="c4">CRUD complet, cu 201 / 409 / 204 / 404</label></li>
+  <li><input type="checkbox" id="c5"><label for="c5">X-Thread-Id diferit între cereri</label></li>
+  <li><input type="checkbox" id="c6"><label for="c6">Cache: MISS, apoi HIT</label></li>
+  <li><input type="checkbox" id="c7"><label for="c7">Round-Robin: api1 → api2 → api3</label></li>
+  <li><input type="checkbox" id="c8"><label for="c8">Nginx: singurul port deschis</label></li>
+  <li><input type="checkbox" id="c9"><label for="c9">Replicare: stop mongo1, alt nod devine PRIMARY</label></li>
+  <li><input type="checkbox" id="c10"><label for="c10">Bonus XML: per cerere și global</label></li>
+  <li><input type="checkbox" id="c11"><label for="c11">Bonus Docker (+ manifestele Kubernetes)</label></li>
+  <li><input type="checkbox" id="c12"><label for="c12">Bonus backup: arhive în folderul backups</label></li>
+  <li><input type="checkbox" id="c13"><label for="c13">Bonus prioritate: High așteaptă mai puțin</label></li>
+  <li><input type="checkbox" id="c14"><label for="c14">Bonus circuit breaker: Redis oprit, X-Cache BYPASS</label></li>
+</ul>
+
+<h2 id="oprire">Oprire și probleme frecvente</h2>
+<div class="cmd"><pre>docker compose down</pre><button type="button">Copiază</button></div>
+<p>Asta oprește tot, iar datele rămân pentru data viitoare. Dacă vrei să pornești totul de la zero, cu seed-ul rulat din nou, folosește <code>docker compose down -v</code> și apoi <code>docker compose up --build -d</code>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Problemă</th><th>Ce faci</th></tr></thead>
+<tbody>
+<tr><td><code>docker</code> nu e recunoscut sau dă eroare de conexiune</td><td>Docker Desktop nu e pornit. Pornește-l și așteaptă „Engine running”.</td></tr>
+<tr><td>Postman: „Could not send request” / ECONNREFUSED</td><td>Proiectul nu rulează: <code>docker compose up -d</code>. Verifică și că URL-ul are portul <b>8081</b>.</td></tr>
+<tr><td><code>502 Bad Gateway</code> imediat după pornire</td><td>API-urile încă pornesc. Mai așteaptă 10–20 de secunde.</td></tr>
+<tr><td>Totul vine în XML</td><td>Ai uitat flag-ul global pe XML. Trimite „Schimbă global înapoi în JSON”.</td></tr>
+<tr><td>Scriptul de prioritate nu pornește</td><td>Rulează-l exact cu comanda din ghid (cu <code>-ExecutionPolicy Bypass</code>), din folderul <code>Lab3</code>.</td></tr>
+<tr><td>Ai oprit ceva și ai uitat să-l pornești</td><td><code>docker compose up -d</code> pornește tot ce lipsește.</td></tr>
+</tbody></table></div>
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.cmd button').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = btn.parentElement.querySelector('pre').innerText;
+    var done = function () { btn.textContent = 'Copiat'; setTimeout(function () { btn.textContent = 'Copiază'; }, 1500); };
+    var fallback = function () {
+      var r = document.createRange(); r.selectNodeContents(btn.parentElement.querySelector('pre'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Ctrl+C';
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+});
+(function () {
+  var key = 'lab3-checklist';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  document.querySelectorAll('#checklist input').forEach(function (cb) {
+    cb.checked = !!state[cb.id];
+    cb.addEventListener('change', function () {
+      state[cb.id] = cb.checked;
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {}
+    });
+  });
+})();
+</script>
+
+</body></html>

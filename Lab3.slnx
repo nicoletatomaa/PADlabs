@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EmployeesApi.Tests/EmployeesApi.Tests.csproj" />
+  <Project Path="EmployeesApi/EmployeesApi.csproj" />
+  <Project Path="EmployeesMcp/EmployeesMcp.csproj" />
+  <Project Path="Gateway/Gateway.csproj" />
+</Solution>

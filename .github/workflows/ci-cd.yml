@@ -1,0 +1,109 @@
+# CI/CD pentru Lab 4
+#  CI  - la fiecare push / pull request: build + 5 unit tests + 5 integration tests
+#  CD  - doar la push pe main și doar dacă testele au trecut:
+#        API-ul  -> MonsterASP (Web Deploy)
+#        Gateway -> Render (container Docker, deploy declanșat prin Deploy Hook)
+#        Baza de date e separat, în MongoDB Atlas.
+name: CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build și teste
+    runs-on: ubuntu-latest   # are Docker, necesar pentru testele de integrare (Testcontainers)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+
+      - name: Restore
+        run: dotnet restore Lab3.slnx
+
+      - name: Build
+        run: dotnet build Lab3.slnx --configuration Release --no-restore
+
+      - name: Unit tests
+        run: dotnet test EmployeesApi.Tests --configuration Release --no-build --filter "FullyQualifiedName~.Unit." --logger "console;verbosity=normal"
+
+      - name: Integration tests
+        run: dotnet test EmployeesApi.Tests --configuration Release --no-build --filter "FullyQualifiedName~.Integration." --logger "console;verbosity=normal"
+
+  deploy:
+    name: Deploy în cloud
+    needs: build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: windows-latest  # Web Deploy (msdeploy.exe) rulează doar pe Windows
+    concurrency: deploy-production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish API
+        run: dotnet publish EmployeesApi/EmployeesApi.csproj --configuration Release --output publish-api
+
+      # Configurația de producție a API-ului se scrie doar în folderul publicat, nu în Git.
+      - name: Configurează API (MongoDB Atlas + Redis)
+        shell: pwsh
+        env:
+          MONGO_CONNECTION: ${{ secrets.MONGO_CONNECTION }}
+          REDIS_CONNECTION: ${{ secrets.REDIS_CONNECTION }}
+        run: |
+          if (-not $env:MONGO_CONNECTION) { throw "Lipsește secretul MONGO_CONNECTION" }
+          $redis = if ($env:REDIS_CONNECTION) { $env:REDIS_CONNECTION } else { "localhost:6379" }
+          @{
+            Mongo = @{ ConnectionString = $env:MONGO_CONNECTION; Database = "warehouse" }
+            Redis = @{ ConnectionString = $redis }
+          } | ConvertTo-Json -Depth 5 | Set-Content publish-api/appsettings.Production.json -Encoding utf8
+
+      - name: Deploy API
+        uses: rasmusbuchholdt/simply-web-deploy@2.1.0
+        with:
+          website-name: ${{ secrets.API_SITE_NAME }}
+          server-computer-name: ${{ secrets.API_SERVER }}
+          server-username: ${{ secrets.API_USERNAME }}
+          server-password: ${{ secrets.API_PASSWORD }}
+          source-path: '\publish-api\'
+
+      # Render construiește imaginea din Gateway/Dockerfile. Auto-deploy e oprit în Render,
+      # deci gateway-ul se actualizează doar de aici, adică doar după ce testele au trecut.
+      - name: Deploy Gateway (Render)
+        shell: pwsh
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if (-not $env:RENDER_DEPLOY_HOOK_URL) { throw "Lipsește secretul RENDER_DEPLOY_HOOK_URL" }
+          $r = Invoke-RestMethod -Method Post -Uri $env:RENDER_DEPLOY_HOOK_URL
+          Write-Host "Deploy pornit pe Render: $($r | ConvertTo-Json -Compress)"
+
+      - name: Smoke test (cerere prin gateway)
+        if: vars.GATEWAY_URL != ''
+        shell: pwsh
+        env:
+          GATEWAY_URL: ${{ vars.GATEWAY_URL }}
+        run: |
+          $url = "$($env:GATEWAY_URL.TrimEnd('/'))/api/employees?limit=1"
+          # Render pornește un serviciu gratuit „adormit” în ~1 minut, deci așteptăm mai mult
+          for ($i = 1; $i -le 20; $i++) {
+            try {
+              $r = Invoke-WebRequest $url -Headers @{ "X-Format" = "json" } -UseBasicParsing -TimeoutSec 90
+              Write-Host "OK $($r.StatusCode): $($r.Content)"
+              exit 0
+            } catch {
+              Write-Host "Încercarea $i a eșuat: $($_.Exception.Message)"
+              Start-Sleep -Seconds 15
+            }
+          }
+          throw "Aplicația nu răspunde la $url"

@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+backups/*.gz
+publish-*/
+appsettings.Production.json
+secrets.local.env
